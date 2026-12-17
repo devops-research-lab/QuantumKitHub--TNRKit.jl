@@ -1,16 +1,7 @@
 name: CI
-on:
-  push:
-    branches:
-      - 'master'
-    tags: '*'
-  pull_request:
-  workflow_dispatch:
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   test:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - ${{ matrix.arch }}
@@ -19,19 +10,26 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - 'lts'
+        - lts
         os:
-          - ubuntu-latest
+        - ubuntu-latest
         arch:
-          - x64
+        - x64
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
-        with:
-          version: ${{ matrix.version }}
-          arch: ${{ matrix.arch }}
-      - uses: julia-actions/cache@v2
-      - uses: julia-actions/julia-buildpkg@latest
-      - uses: julia-actions/julia-runtest@latest
-        env:
-          JULIA_NUM_THREADS: 4
+    - uses: actions/checkout@v4
+    - uses: julia-actions/setup-julia@v2
+      with:
+        version: ${{ matrix.version }}
+        arch: ${{ matrix.arch }}
+    - uses: julia-actions/cache@v4
+    - uses: julia-actions/julia-buildpkg@latest
+    - uses: julia-actions/julia-runtest@latest
+      env:
+        JULIA_NUM_THREADS: 4
+'on':
+  push:
+    branches:
+    - master
+    tags: '*'
+  pull_request: null
+  workflow_dispatch: null
